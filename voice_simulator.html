@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Droid Voice Simulator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 20px;
+            background: #f0f0f0;
+        }
+        .control-panel {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        textarea {
+            width: 100%;
+            height: 100px;
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+        }
+        button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #45a049;
+        }
+        .preset-phrases {
+            margin-top: 20px;
+        }
+        .settings {
+            margin: 20px 0;
+            display: grid;
+            grid-template-columns: repeat(1, 1fr);
+            gap: 10px;
+            background: #f8f8f8;
+            padding: 15px;
+            border-radius: 8px;
+        }
+        .voice-settings {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin: 5px 0;
+        }
+        .voice-selector {
+            margin: 10px 0;
+            padding: 10px;
+            background: #f8f8f8;
+            border-radius: 4px;
+        }
+        select {
+            padding: 5px;
+            margin: 5px;
+            width: 200px;
+        }
+        .status {
+            margin: 10px 0;
+            padding: 10px;
+            background: #e8f5e9;
+            border-radius: 4px;
+            display: none;
+        }
+        .section-title {
+            font-weight: bold;
+            margin-top: 15px;
+            color: #2e7d32;
+        }
+        .personality-controls {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin: 10px 0;
+        }
+        .personality-option {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .advanced-controls {
+            background: #fff;
+            padding: 10px;
+            border-radius: 4px;
+            margin-top: 10px;
+        }
+        .emotion-selector {
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="control-panel">
+        <h1>Droid Voice Simulator</h1>
+
+        <div class="status" id="status">
+            Configuring voices...
+        </div>
+
+        <div class="voice-selector">
+            <label for="voiceSelect">Select Voice Base:</label>
+            <select id="voiceSelect"></select>
+        </div>
+
+        <div class="settings">
+            <div class="section-title">Basic Voice Controls</div>
+            <div class="voice-settings">
+                <label for="pitch">Base Pitch:</label>
+                <input type="range" id="pitch" min="0.1" max="2" step="0.1" value="0.7">
+                <span id="pitchValue">0.7</span>
+            </div>
+
+            <div class="voice-settings">
+                <label for="rate">Speaking Rate:</label>
+                <input type="range" id="rate" min="0.5" max="1.5" step="0.1" value="0.9">
+                <span id="rateValue">0.9</span>
+            </div>
+
+            <div class="section-title">Personality Controls</div>
+            <div class="personality-controls">
+                <div class="personality-option">
+                    <label for="dramaticLevel">Dramatic Level:</label>
+                    <input type="range" id="dramaticLevel" min="0" max="1" step="0.1" value="0.5">
+                </div>
+                <div class="personality-option">
+                    <label for="anxietyLevel">Anxiety Level:</label>
+                    <input type="range" id="anxietyLevel" min="0" max="1" step="0.1" value="0.3">
+                </div>
+                <div class="personality-option">
+                    <label for="properLevel">Properness:</label>
+                    <input type="range" id="properLevel" min="0" max="1" step="0.1" value="0.7">
+                </div>
+                <div class="personality-option">
+                    <label for="stutterLevel">Stutter Amount:</label>
+                    <input type="range" id="stutterLevel" min="0" max="1" step="0.1" value="0.2">
+                </div>
+            </div>
+
+            <div class="section-title">Emotion Preset</div>
+            <div class="emotion-selector">
+                <select id="emotionSelect">
+                    <option value="normal">Normal</option>
+                    <option value="panic">Panic Mode</option>
+                    <option value="proper">Extra Proper</option>
+                    <option value="worried">Worried</option>
+                    <option value="indignant">Indignant</option>
+                    <option value="pleased">Pleased</option>
+                </select>
+            </div>
+
+            <div class="section-title">Advanced Options</div>
+            <div class="advanced-controls">
+                <div class="personality-option">
+                    <input type="checkbox" id="addExclamations" checked>
+                    <label for="addExclamations">Add Extra Exclamations</label>
+                </div>
+                <div class="personality-option">
+                    <input type="checkbox" id="addPreciseNumbers" checked>
+                    <label for="addPreciseNumbers">Use Precise Numbers</label>
+                </div>
+                <div class="personality-option">
+                    <input type="checkbox" id="addProtocolPhrases" checked>
+                    <label for="addProtocolPhrases">Add Protocol Phrases</label>
+                </div>
+            </div>
+        </div>
+
+        <textarea id="textInput" placeholder="Enter text for the droid to speak...">Oh my! I am D-3TO, and I am delighted to meet you.</textarea>
+
+        <button onclick="speak()">Speak</button>
+        <button onclick="stopSpeaking()">Stop</button>
+
+        <div class="preset-phrases">
+            <h3>Preset Phrases:</h3>
+            <button onclick="usePreset('Oh dear, I do believe something has gone terribly wrong!')">Worried</button>
+            <button onclick="usePreset('The odds of this working are approximately 1,412 to 1!')">Statistics</button>
+            <button onclick="usePreset('I am programmed for etiquette, not for heavy lifting.')">Etiquette</button>
+            <button onclick="usePreset('Might I suggest a different approach?')">Suggestion</button>
+            <button onclick="usePreset('Well! I have never been so insulted in all my circuits!')">Indignant</button>
+            <button onclick="usePreset('Splendid! Everything is going exactly to plan.')">Pleased</button>
+        </div>
+    </div>
+
+    <script>
+        const synth = window.speechSynthesis;
+        let speaking = false;
+        let availableVoices = [];
+
+        // Emotion presets
+        const emotionPresets = {
+            normal: { pitch: 0.7, rate: 0.9, dramatic: 0.5, anxiety: 0.3 },
+            panic: { pitch: 1.0, rate: 1.2, dramatic: 1.0, anxiety: 1.0 },
+            proper: { pitch: 0.8, rate: 0.8, dramatic: 0.3, anxiety: 0.1 },
+            worried: { pitch: 0.9, rate: 1.0, dramatic: 0.7, anxiety: 0.8 },
+            indignant: { pitch: 0.8, rate: 1.1, dramatic: 0.9, anxiety: 0.4 },
+            pleased: { pitch: 0.7, rate: 0.9, dramatic: 0.4, anxiety: 0.1 }
+        };
+
+        function populateVoiceList() {
+            availableVoices = synth.getVoices();
+            const voiceSelect = document.getElementById('voiceSelect');
+            voiceSelect.innerHTML = '';
+
+            const processedVoices = availableVoices
+                .map(voice => ({
+                    voice,
+                    score: (voice.name.toLowerCase().includes('male') ? 2 : 0) +
+                           (voice.name.toLowerCase().includes('brit') ? 1 : 0)
+                }))
+                .sort((a, b) => b.score - a.score);
+
+            processedVoices.forEach(({voice}) => {
+                const option = document.createElement('option');
+                option.textContent = `${voice.name} (${voice.lang})`;
+                option.value = voice.name;
+                voiceSelect.appendChild(option);
+            });
+
+            const status = document.getElementById('status');
+            status.style.display = 'block';
+            status.textContent = `${availableVoices.length} voices loaded.`;
+            setTimeout(() => status.style.display = 'none', 3000);
+        }
+
+        function processText(text) {
+            const dramaticLevel = parseFloat(document.getElementById('dramaticLevel').value);
+            const anxietyLevel = parseFloat(document.getElementById('anxietyLevel').value);
+            const properLevel = parseFloat(document.getElementById('properLevel').value);
+            const stutterLevel = parseFloat(document.getElementById('stutterLevel').value);
+
+            // Add droid-like prefixes based on emotion and personality settings
+            const prefixes = [];
+            if (anxietyLevel > 0.5) prefixes.push(...["Oh my!", "Oh dear!", "Goodness gracious!"]);
+            if (dramaticLevel > 0.5) prefixes.push(...["I do believe", "Most assuredly", "Without a doubt"]);
+            if (properLevel > 0.5) prefixes.push(...["I must say", "If I may", "Protocol dictates"]);
+
+            if (prefixes.length > 0 && !text.toLowerCase().startsWith('oh') && !text.toLowerCase().startsWith('i must')) {
+                text = prefixes[Math.floor(Math.random() * prefixes.length)] + " " + text;
+            }
+
+            // Add characteristic pauses and emphasis
+            text = text.replace(/,/g, ', <pause>');
+            text = text.replace(/\./g, '. <pause>');
+            text = text.replace(/!/g, '! <pause>');
+
+            // Add stutter based on stutter level
+            if (stutterLevel > 0) {
+                const words = text.split(' ');
+                text = words.map(word => {
+                    if (word.length > 3 && Math.random() < stutterLevel) {
+                        return `${word.substring(0, 2)}-${word}`;
+                    }
+                    return word;
+                }).join(' ');
+            }
+
+            // Add precise numbers if enabled
+            if (document.getElementById('addPreciseNumbers').checked) {
+                text = text.replace(/\bmany\b/g, 'approximately 2,847');
+                text = text.replace(/\bseveral\b/g, 'approximately 7.25');
+                text = text.replace(/\bsome\b/g, 'approximately 5.62');
+            }
+
+            // Add protocol phrases if enabled
+            if (document.getElementById('addProtocolPhrases').checked && properLevel > 0.3) {
+                text = text.replace(/\bshould\b/g, 'according to protocol should');
+                text = text.replace(/\bmust\b/g, 'as per my programming must');
+            }
+
+            // Add extra exclamations if enabled
+            if (document.getElementById('addExclamations').checked && dramaticLevel > 0.5) {
+                text = text.replace(/\./g, '!');
+                text = text.replace(/!([^!]|$)/g, '!!$1');
+            }
+
+            return text;
+        }
+
+        function applyEmotionPreset() {
+            const emotion = document.getElementById('emotionSelect').value;
+            const preset = emotionPresets[emotion];
+
+            document.getElementById('pitch').value = preset.pitch;
+            document.getElementById('pitchValue').textContent = preset.pitch;
+            document.getElementById('rate').value = preset.rate;
+            document.getElementById('rateValue').textContent = preset.rate;
+            document.getElementById('dramaticLevel').value = preset.dramatic;
+            document.getElementById('anxietyLevel').value = preset.anxiety;
+        }
+
+        function speak() {
+            if (speaking) {
+                stopSpeaking();
+            }
+
+            let text = document.getElementById('textInput').value;
+            text = processText(text);
+
+            const segments = text.split('<pause>');
+
+            let currentSegment = 0;
+            function speakNextSegment() {
+                if (currentSegment < segments.length && speaking) {
+                    const utterance = new SpeechSynthesisUtterance(segments[currentSegment].trim());
+
+                    const selectedVoiceName = document.getElementById('voiceSelect').value;
+                    const selectedVoice = availableVoices.find(voice => voice.name === selectedVoiceName);
+                    if (selectedVoice) {
+                        utterance.voice = selectedVoice;
+                    }
+
+                    utterance.pitch = parseFloat(document.getElementById('pitch').value);
+                    utterance.rate = parseFloat(document.getElementById('rate').value);
+
+                    utterance.onend = () => {
+                        setTimeout(() => {
+                            currentSegment++;
+                            speakNextSegment();
+                        }, 300);
+                    };
+
+                    synth.speak(utterance);
+                }
+            }
+
+            speaking = true;
+            speakNextSegment();
+        }
+
+        function stopSpeaking() {
+            speaking = false;
+            synth.cancel();
+        }
+
+        function usePreset(text) {
+            document.getElementById('textInput').value = text;
+            speak();
+        }
+
+        // Event listeners
+        document.getElementById('pitch').oninput = function() {
+            document.getElementById('pitchValue').textContent = this.value;
+        };
+        document.getElementById('rate').oninput = function() {
+            document.getElementById('rateValue').textContent = this.value;
+        };
+        document.getElementById('emotionSelect').onchange = applyEmotionPreset;
+
+        // Initialize voices
+        if (speechSynthesis.onvoiceschanged !== undefined) {
+            speechSynthesis.onvoiceschanged = populateVoiceList;
+        }
+
+        populateVoiceList();
+    </script>
+</body>
+</html>
