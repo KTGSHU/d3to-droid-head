@@ -1,42 +1,78 @@
 # D-3TO droid head
 
-An animatronic droid head that nods, shakes, looks around and talks. An Arduino drives three servos (yaw, pitch, roll) and LED eyes, and a Python script on a computer plays synthesized speech and sends movement commands over USB serial.
+A 3D-printed protocol droid head that listens, thinks, talks back and moves, all offline on one laptop. No cloud services and no internet connection once it's set up.
 
-## Status
-
-Prototype from late 2024. Head movements and eye LEDs work over serial. Syncing speech with movement was still being tuned, and the project has since moved to fully offline speech, which isn't in this repo yet.
-
-## What's here
-
-| File | What it does |
-|---|---|
-| `D3TO_Head_Control/D3TO_Head_Control.ino` | Servo calibration, manual control, 8 expressive movements (nod, shake, curious, panic, formal bow, indignant, nervous, thinking), LED eye test and a demo loop |
-| `eye_leds/eye_leds.ino` | Minimal sketch that just lights the six eye LEDs |
-| `d3to_controller.py` | Python: generates speech with ElevenLabs and sends a movement code to the Arduino at the same time |
-| `voice_simulator.html` | Open in a browser: tune a fussy-robot voice with the browser's built-in speech (pitch, rate, stutter, dramatic level) |
-
-## Wiring (Arduino Uno or similar)
-
-- Servos: yaw on pin 9, pitch on 10, roll on 11. Power servos from a separate 5-6 V supply with a shared ground.
-- Eye LEDs: left eye on pins 2, 3, 4; right eye on 5, 6, 7 (each with a resistor).
-
-## Running the voice controller
-
-```bash
-pip install pyserial elevenlabs
-export ELEVENLABS_API_KEY=your_key_here
-python3 d3to_controller.py
+```
+Microphone -> whisper.cpp -> Ollama (LLM) -> Piper (TTS) -> Speakers
+                                 |
+                                 v
+                    Arduino Mega -> servos + eye LEDs
 ```
 
-Change `com_port` in the script to your Arduino's port (for example `/dev/ttyACM0` on Linux). Keep the Arduino Serial Monitor closed while the script runs.
+## Status (October 2026)
 
-The script uses the older `elevenlabs` Python API (`generate`, `set_api_key`). Newer versions of that package changed the API, so pin an older version or update the calls.
+- **Working end to end:** push-to-talk voice in, local LLM reply, spoken answer, and a matching head gesture.
+- **In tuning:** a slower, more dramatic gesture firmware (global speed and drama dials, pitch and roll range narrowed to 70-110 degrees) is written but not yet compiled and uploaded.
+- **Not done yet:** wake word (push-to-talk for now; openWakeWord is the plan), voice cloning, a body.
+- **Optional:** hearing other languages with a multilingual Whisper model while always answering in English. Wired in but switched off and untested.
 
-## Known issues
+**The code for this offline version isn't in this repo yet.** It lives on the build laptop and will be added here. The `v1-2024/` folder holds the first, cloud-voice version, kept for reference.
 
-- The Python script sends movement codes `1` to `8`, but the sketch's top-level menu treats `1` to `6` as test-menu items. Send `3` first to enter the movement menu (where `1` to `8` are the expressions), or change `handleCommand` to call the movements directly.
-- The demo loop called movement functions that no longer existed. That's fixed here and the sketch passes a syntax check, but it hasn't been flashed to a board since.
+## Hardware
+
+- **Brain:** a Linux laptop (CPU only, no discrete GPU)
+- **Movement:** Arduino Mega 2560 and three MG996R servos (yaw, pitch, roll) on a 3-axis neck
+- **Eyes:** 6 LEDs, 3 per eye, with 220 ohm resistors
+- **Servo power:** separate 5-6 V supply with its ground tied to the Arduino. Never power the servos from the Arduino's 5 V pin or USB: the board browns out and resets.
+- **Mic and speaker:** the laptop's own
+
+| Signal | Mega pin |
+|---|---|
+| Yaw servo | 9 |
+| Pitch servo | 10 |
+| Roll servo | 11 |
+| Left eye LEDs | 2, 3, 4 |
+| Right eye LEDs | 5, 6, 7 |
+
+Tested safe limits: yaw 0-180 degrees, pitch and roll 70-110 degrees, all centered at 90.
+
+## Software
+
+| Piece | Tool |
+|---|---|
+| Speech to text | whisper.cpp (`base.en`) |
+| Brain | Ollama with `llama3.1:8b` (`llama3.2:3b` is a faster fallback) |
+| Text to speech | Piper, `en_GB-alan-medium` at speed 0.8 |
+| Laptop to Arduino | Python with pyserial, 115200 baud |
+
+The LLM starts every reply with an emotion tag, and each tag maps to a gesture, so the head reacts to what it's saying.
+
+## Arduino commands
+
+Over serial at 115200 baud:
+
+```
+NOD  SHAKE  LOOK  PANIC  PROTOCOL  INDIGNANT  NERVOUS  THINK  TALK
+CENTER              look straight ahead
+POS y p r           absolute angles, e.g. POS 90 90 90
+EYES ON | EYES OFF | BLINK
+HELP                list commands
+```
+
+Two dials at the top of the sketch tune the feel without rewriting gestures: `SPEED_SCALE` (higher is slower) and `DRAMA_SCALE` (bigger movements).
+
+## Lessons learned
+
+- Give servos their own power supply and tie the grounds together.
+- Close the Arduino Serial Monitor before Python connects; only one program can hold the port.
+- On Ubuntu, remove `brltty` if it grabs the Arduino's USB port, and add yourself to the `dialout` group.
+- SAPI5 and eSpeak sounded choppy; Piper was the keeper.
+- Tune movement by watching the real hardware, then adjust the two dials.
+
+## v1 (2024, retired)
+
+The `v1-2024/` folder is the first version: an Arduino sketch with 8 gestures, a Python script that used a cloud text-to-speech service, and a browser voice simulator. It's kept for reference and isn't maintained. See `v1-2024/README.md`.
 
 ## License
 
-MIT. The 3D-printed head and gimbal used here are other makers' models and aren't included.
+MIT. The printed head and neck brackets are other makers' models and aren't included.
