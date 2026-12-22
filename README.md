@@ -16,7 +16,7 @@ Microphone -> whisper.cpp -> Ollama (LLM) -> Piper (TTS) -> Speakers
 - **Not done yet:** wake word (push-to-talk for now; openWakeWord is the plan), voice cloning, a body.
 - **Optional:** hearing other languages with a multilingual Whisper model while always answering in English. Wired in but switched off and untested.
 
-**The code for this offline version isn't in this repo yet.** It lives on the build laptop and will be added here. The `v1-2024/` folder holds the first, cloud-voice version, kept for reference.
+The offline code is in `brain/` (Python) and `arduino/d3to_head/` (the Mega sketch). The `v1-2024/` folder holds the first, cloud-voice version, kept for reference.
 
 ## Hardware
 
